@@ -10,3 +10,10 @@ catboost_info/
 data/private/
 data/processed/
 reports/generated/
+
+# Local commercial data and databases
+data/raw/*
+!data/raw/sample_data.csv
+data/database/
+*.duckdb
+*.duckdb.wal
