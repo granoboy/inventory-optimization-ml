@@ -1,0 +1,41 @@
+{
+    "paths": {
+        "sales_history": "data/private/sales_history.csv",
+        "sku_parameters": "data/private/parameters.xlsx",
+        "warehouses": "data/private/Storehouse.csv",
+        "database": "data/database/inventory.duckdb"
+    },
+    "warehouse": {
+        "main_id": 1,
+        "child_ids": [
+            2,
+            3
+        ]
+    },
+    "selection": {
+        "allowed_analysis_months": [
+            1,
+            2,
+            3,
+            4
+        ],
+        "allowed_order_period_days": [
+            7,
+            14,
+            21,
+            30
+        ]
+    },
+    "demand": {
+        "shortage_coefficient": 1.0,
+        "average_sales_period_months": 12
+    },
+    "optimization": {
+        "us2_min": 70,
+        "us2_max": 99
+    },
+    "experiment": {
+        "calculation_date": "2026-01-01",
+        "history_end_date": "2025-12-31"
+    }
+}

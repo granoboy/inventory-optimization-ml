@@ -17,3 +17,9 @@ data/raw/*
 data/database/
 *.duckdb
 *.duckdb.wal
+
+# Local experiment configuration
+config/settings.json
+
+# Local analysis results
+reports/private/
