@@ -7,6 +7,10 @@ from src.data_preparation import create_working_views
 @pytest.fixture
 def prepared_database():
     config = {
+        "experiment": {
+            "calculation_date": "2026-12-04",
+            "history_end_date": "2026-12-03"
+        },
         "warehouse": {
             "main_id": 1,
             "child_ids": [2]
@@ -206,3 +210,50 @@ def test_raw_data_preserved(prepared_database):
 
     assert history == [(12,)]
     assert parameters == [(9,)]
+
+
+def test_future_history_excluded(prepared_database):
+    con = prepared_database
+
+    con.execute("""
+        INSERT INTO sales_history VALUES
+            ('SKU_A', 1, '2026-12-04', 100, 200, 0)
+    """)
+
+    rows = con.execute("""
+        SELECT COUNT(*)
+        FROM working_history
+        WHERE date > DATE '2026-12-03'
+    """).fetchall()
+
+    assert rows == [(0,)]
+
+    rows = con.execute("""
+        SELECT CAST(last_sale_date AS VARCHAR)
+        FROM working_sku
+        WHERE sku = 'SKU_A'
+    """).fetchall()
+
+    assert rows == [("2026-12-03",)]
+
+
+def test_future_only_sku_excluded(prepared_database):
+    con = prepared_database
+
+    con.execute("""
+        INSERT INTO sku_parameters VALUES
+            ('SKU_J', 2, '14 - MON', 4, 'AAX')
+    """)
+
+    con.execute("""
+        INSERT INTO sales_history VALUES
+            ('SKU_J', 1, '2026-12-04', 5, 20, 0)
+    """)
+
+    rows = con.execute("""
+        SELECT COUNT(*)
+        FROM working_sku
+        WHERE sku = 'SKU_J'
+    """).fetchall()
+
+    assert rows == [(0,)]

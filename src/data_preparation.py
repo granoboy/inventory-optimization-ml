@@ -8,6 +8,10 @@ from .data_validation import report
 
 
 def create_working_views(con, config):
+    history_end = pd.Timestamp(
+        config["experiment"]["history_end_date"]
+    ).date().isoformat()
+
     main_id = int(config["warehouse"]["main_id"])
 
     warehouse_ids = [
@@ -65,6 +69,7 @@ def create_working_views(con, config):
             INNER JOIN eligible e
                 ON h.sku = e.sku
             WHERE h.warehouse_id IN ({contour})
+          AND h.date <= DATE '{history_end}'
             GROUP BY h.sku
         )
 
@@ -99,6 +104,7 @@ def create_working_views(con, config):
         INNER JOIN working_sku p
             ON h.sku = p.sku
         WHERE h.warehouse_id IN ({contour})
+          AND h.date <= DATE '{history_end}'
     """)
 
 
