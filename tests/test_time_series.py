@@ -5,6 +5,7 @@ import pytest
 
 from src.time_series import (
     get_history_bounds,
+    get_classification_bounds,
     create_daily_time_series,
 )
 
@@ -59,6 +60,7 @@ def prepared_database(config):
 
         con.execute("""
             INSERT INTO working_history VALUES
+                ('SKU_A', 1, '2026-06-01', 2, 25, TRUE),
                 ('SKU_A', 1, '2026-09-01', 2, 20, TRUE),
                 ('SKU_A', 1, '2026-09-03', 1, 17, TRUE),
                 ('SKU_A', 1, '2026-09-05', 3, 14, TRUE),
@@ -92,7 +94,8 @@ def get_day(con, sku, day):
 def test_history_bounds(config):
     start, end = get_history_bounds(config)
 
-    assert start == date(2026, 9, 4)
+    assert start == date(2026, 6, 4)
+    assert get_classification_bounds(config)[0] == date(2026, 9, 4)
     assert end == date(2026, 12, 3)
 
 
@@ -101,7 +104,8 @@ def test_history_depth(config):
 
     start, end = get_history_bounds(config)
 
-    assert start == date(2025, 12, 4)
+    assert start == date(2025, 9, 4)
+    assert get_classification_bounds(config)[0] == date(2025, 12, 4)
     assert end == date(2026, 12, 3)
 
 
@@ -121,7 +125,7 @@ def test_calendar_size(prepared_database):
         FROM daily_time_series
     """).fetchall()
 
-    assert rows == [(273, 3, 91)]
+    assert rows == [(549, 3, 183)]
 
 
 def test_unique_keys(prepared_database):
@@ -152,8 +156,8 @@ def test_missing_sales_filled_with_zero(prepared_database):
 
 def test_initial_stock(prepared_database):
     assert get_day(
-        prepared_database, "SKU_A", "2026-09-04"
-    ) == [(0, 17, True)]
+        prepared_database, "SKU_A", "2026-06-04"
+    ) == [(0, 25, True)]
 
 
 def test_stock_forward_fill(prepared_database):
@@ -223,7 +227,7 @@ def test_future_records_excluded(prepared_database):
         FROM daily_time_series
     """).fetchall()
 
-    assert rows == [(date(2026, 12, 3), 20)]
+    assert rows == [(date(2026, 12, 3), 25)]
 
 
 def test_total_sales_conservation(prepared_database):
@@ -232,7 +236,7 @@ def test_total_sales_conservation(prepared_database):
         FROM daily_time_series
     """).fetchall()
 
-    assert rows == [(32,)]
+    assert rows == [(35,)]
 
 
 def test_main_warehouse_id(prepared_database):
@@ -262,3 +266,29 @@ def test_repeatable_creation(prepared_database, config):
     """).fetchall()
 
     assert before == after
+
+
+
+def test_rolling_uses_warmup_without_classifying_it(prepared_database, config):
+    from src.demand_preprocessing import create_demand_time_series
+
+    config["demand"]["shortage_coefficient"] = 1.0
+    create_demand_time_series(prepared_database, config)
+    result = prepared_database.execute("""
+        SELECT MIN(date), MAX(date), COUNT(*)
+        FROM demand_time_series
+    """).fetchone()
+    assert result == (date(2026, 9, 4), date(2026, 12, 3), 273)
+    average = prepared_database.execute("""
+        SELECT avg_daily_sales_for_shortage
+        FROM demand_time_series
+        WHERE sku = 'SKU_A' AND date = DATE '2026-09-04'
+    """).fetchone()[0]
+    assert average == pytest.approx(3 / 92)
+
+
+def test_two_year_history_for_production_parameters(config):
+    config["demand"]["average_sales_period_months"] = 12
+    config["selection"]["allowed_analysis_months"] = [1, 2, 3, 4]
+    assert get_history_bounds(config) == (date(2024, 12, 4), date(2026, 12, 3))
+    assert get_classification_bounds(config) == (date(2025, 12, 4), date(2026, 12, 3))

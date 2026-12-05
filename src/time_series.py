@@ -8,7 +8,7 @@ from .data_preparation import create_working_views
 from .data_validation import report
 
 
-def get_history_bounds(config):
+def get_classification_bounds(config):
     calculation_date = pd.Timestamp(
         config["experiment"]["calculation_date"]
     ).normalize()
@@ -30,6 +30,9 @@ def get_history_bounds(config):
         config["selection"]["allowed_analysis_months"]
     )
 
+    if average_sales_months <= 0 or max_analysis_months <= 0:
+        raise ValueError("History periods must be positive.")
+
     history_months = max(
         average_sales_months,
         3 * max_analysis_months
@@ -40,6 +43,15 @@ def get_history_bounds(config):
     )
 
     return history_start.date(), history_end.date()
+
+
+def get_history_bounds(config):
+    """Include the full lookback before the first classifiable day."""
+    classification_start, history_end = get_classification_bounds(config)
+    history_start = pd.Timestamp(classification_start) - pd.DateOffset(
+        months=int(config["demand"]["average_sales_period_months"])
+    )
+    return history_start.date(), history_end
 
 
 def create_daily_time_series(con, config):
@@ -163,6 +175,8 @@ def run():
     print(f"History start: {history_start}")
     print(f"History end: {history_end}")
     print(f"Calendar days: {calendar_days}")
+    classification_start, _ = get_classification_bounds(config)
+    print(f"Shortage classification start: {classification_start}")
 
     started = time.perf_counter()
 

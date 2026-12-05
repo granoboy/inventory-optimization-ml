@@ -28,7 +28,13 @@
     },
     "demand": {
         "shortage_coefficient": 1.0,
-        "average_sales_period_months": 12
+        "average_sales_period_months": 12,
+        "ignore_zero_sales_for_outliers": true
+    },
+    "seasonality": {
+        "weekly_enabled": true,
+        "weekly_min_coefficient": 0.2,
+        "weekly_max_coefficient": 10.0
     },
     "optimization": {
         "us2_min": 70,
