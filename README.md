@@ -143,3 +143,49 @@ py -3.11 -m venv .venv
     python -m pytest -q
 
 Рейтинг и диагностика сохраняются локально в reports/private/.
+
+## ForecastNOW curve modeling and stock correction
+
+The implemented prototype includes:
+
+- Import and validation of FN demand forecast reports.
+- Reconstruction of OTZ–US2 curves.
+- SKU-grouped model development and learning experiments.
+- Statistical baselines and hybrid CatBoost models.
+- Independent validation on a separate control sample.
+- Independent historical target stock assessment.
+- Estimation of shortage and persistent excess stock.
+- Generation of US2 adjustment recommendations.
+
+### Experimental results
+
+- Historical records: 23,051,755.
+- Working SKU population: 43,189.
+- Development curves: 372.
+- Independent control curves: 100.
+- Primary model: hybrid_operating.
+- Control MAE in the US2 range of 70–99%:
+  3.7494 percentage points.
+- Recommended US2 decreases: 389.
+- Recommended US2 increases: 221.
+- Automated tests: 357 passed.
+
+### Limitations
+
+The model was developed using March forecast curves.
+Operational recommendations outside the development
+feature ranges are blocked.
+
+Estimated actual US2 is an independent approximation
+based on historical sales and stock availability.
+
+Recommendations are generated for decision support only.
+The prototype does not modify ForecastNOW parameters.
+
+Economic effects require subsequent operational validation.
+
+Detailed methodology and experiment descriptions are
+available in the docs/ directory.
+
+Private business data, FN reports, trained model files,
+and operational recommendations are not published.

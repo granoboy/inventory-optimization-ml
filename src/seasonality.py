@@ -113,9 +113,14 @@ def create_seasonality_adjusted_series(con):
 
 
 def create_seasonality_statistics(con, config):
-    calculation_date = pd.Timestamp(
-        config["experiment"]["calculation_date"]
-    ).date().isoformat()
+    experiment = config["experiment"]
+    calculation_date = pd.Timestamp(experiment["calculation_date"])
+    forecast_start = pd.Timestamp(
+        experiment.get("forecast_start_date") or experiment["calculation_date"]
+    )
+    if pd.isna(forecast_start) or forecast_start < calculation_date:
+        raise ValueError("Forecast start must not precede calculation date.")
+    forecast_start = forecast_start.date().isoformat()
 
     invalid_horizons = con.execute("""
         SELECT COUNT(*) FROM (
@@ -150,7 +155,7 @@ def create_seasonality_statistics(con, config):
         ),
         future_dates AS (
             SELECT h.sku, h.warehouse_id, p.profile_id,
-                DATE '{calculation_date}' + CAST(day_offset AS INTEGER) AS date
+                DATE '{forecast_start}' + CAST(day_offset AS INTEGER) AS date
             FROM historical h
             INNER JOIN working_sku s USING (sku, warehouse_id)
             INNER JOIN sku_seasonality_profiles p USING (sku, warehouse_id)
