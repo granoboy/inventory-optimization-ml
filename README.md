@@ -1,8 +1,8 @@
 # Прогнозирование спроса и управление запасами автозапчастей
 
-Учебный прототип ВКР: подбор уровня сервиса II рода (УС2) для связки SKU + склад с помощью CatBoost. Предназначен для аналитиков товарных запасов и проверки подхода к ML-оптимизации. На входе — синтетические характеристики продаж, остатков и кривые ОТЗ–УС2; на выходе — рекомендации УС2 и сравнение методов в CSV.
+Учебный прототип ВКР: подбор уровня сервиса II рода (УС2) для связки SKU + склад с помощью CatBoost. Предназначен для аналитиков товарных запасов и проверки подхода к ML-оптимизации. Предусмотрены открытый демонстрационный сценарий на синтетических данных и отдельный исследовательский сценарий на закрытом снимке реальных данных; на выходе — рекомендации УС2 и сравнение методов в CSV.
 
-**Статус:** демонстрационный прототип, не промышленная ИС. ForecastNOW пока не подключён; результаты не являются результатами исследования на реальных данных.
+**Статус:** исследовательский прототип, не промышленная ИС. Расчётные кривые ForecastNOW импортируются из отчётов; рекомендации не применяются автоматически. Открытый Quick Start использует только синтетические данные.
 
 ## Quick Start
 Python 3.11, Git, виртуальное окружение. Выполнить из корня скачанного или клонированного репозитория.
@@ -166,9 +166,21 @@ The implemented prototype includes:
 - Primary model: hybrid_operating.
 - Control MAE in the US2 range of 70–99%:
   3.7494 percentage points.
-- Recommended US2 decreases: 389.
-- Recommended US2 increases: 221.
-- Automated tests: 357 passed.
+- Frozen-snapshot forecast start: 2027-03-15 (history end: 2026-12-04).
+- Experimental decision deadband: 1 percentage point.
+- Predicted SKU–warehouse pairs: 17,540.
+- Recommended US2 decreases: 1,497.
+- Recommended US2 increases: 778.
+- Successful inverse OTZ estimates: 2,168 of 2,275 recommendations.
+- Automated tests: 365 passed, 7 subtests passed.
+
+Reproduce the conditional snapshot experiment with:
+
+    python -m src.march_economic_experiment
+
+See [economic experiment methodology](docs/march_economic_experiment.md).
+The default operational correction module is unchanged; commercial economic
+outputs are saved locally, not published.
 
 ### Limitations
 

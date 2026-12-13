@@ -112,3 +112,11 @@ increment.
 
 This requirement must be implemented and validated before
 unattended application of recommendations in ForecastNOW.
+
+
+## Отдельный вычислительный эксперимент ВКР
+
+Для воспроизведения сценария на дате формирования обучающих кривых
+и пороге 1 п.п. используется `python -m src.march_economic_experiment`.
+Этот условный расчёт не изменяет эксплуатационный сценарий; см.
+[методику экономического эксперимента](march_economic_experiment.md).
